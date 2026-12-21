@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Upside-Down Teahouse — an escape room</title>
+<style>
+  body { margin: 0; background: #120b24; display: grid; place-items: center; min-height: 100vh; }
+  canvas { max-width: 100vw; max-height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="room" width="1280" height="800"></canvas>
+<script type="module">
+import { createWorld } from './src/world.js';
+import { createRenderer } from './src/render.js';
+import { bindInput } from './src/input.js';
+import { stageShot } from './src/shots.js';
+
+const world = createWorld(6);
+const shot = new URLSearchParams(location.search).get('shot');
+if (shot) stageShot(shot, world);
+const renderer = createRenderer(document.getElementById('room'));
+bindInput(document.getElementById('room'), world);
+let last = performance.now();
+function frame(now) {
+  world.tick(Math.min(0.05, (now - last) / 1000));
+  last = now;
+  renderer.draw(world.state);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
